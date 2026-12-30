@@ -1,3 +1,9 @@
+## Owner password recovery
+
+PR45 (c75696348fb7683a7039d2ff4008c7fcbbf47b55) deployed. /backend/account/recovery confirmed live (200, private/no-store), and its Google request confirmed 302 to accounts.google.com with account picker and state. Only the existing verified owner can recover via this flow. Grant expires in ten minutes, binds to user, and is consumed at password change. Normal admin password changes require the current password or fresh provider proof. Admin resets revoke database sessions and rotate remember token. No live credentials used, no owner password altered by agent. An old admin session can remain active after a rejected new Google attempt; the frontend explains the distinction.
+
+Frontend 52728196159, browser acceptance 52728196164, backend 52728196324 passed. Existing dependency security check initially flagged 30 packages; targeted Composer resolution under PHP 8.3, same constraints and content hash, refreshed 39 including the synchronized Filament family; no audit bypass or migration change. Backend guarded release 52728561718 and Test29/root frontend release 52728561609 passed. Ranked decision is in BACKLOG.
+
 ## Mobile sign-in — 2026-12-30
 
 PR44 merged as b7c4cdcf4af9c9ac32a37e7fb4b2d9ef8d76a93b. One sign-in field accepts mobile, username or email; DOM form values preserve silently autofilled login and literal password. Country code only appears for local phone-like input, with explicit numeric username option. Connection/session failures are separate from credential rejection. Signup and backend auth policies unchanged. No real credentials used; the state of the reported account remains unverified.
