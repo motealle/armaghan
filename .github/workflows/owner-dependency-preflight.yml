@@ -18,7 +18,7 @@ jobs:
       - name: Resolve patched versions within existing constraints
         working-directory: platform/backend
         run: |
-          composer update egulias/email-validator filament/actions filament/filament filament/forms filament/notifications filament/schemas filament/support filament/tables guzzlehttp/guzzle kirschbaum-development/eloquent-power-joins laravel/framework laravel/pint league/commonmark league/csv livewire/livewire masterminds/html5 nesbot/carbon nette/php-generator nette/utils openspout/openspout phpseclib/phpseclib spatie/laravel-medialibrary symfony/error-handler symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing vlucas/phpdotenv --with-all-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --prefer-dist
+          composer update 'filament/*' egulias/email-validator guzzlehttp/guzzle kirschbaum-development/eloquent-power-joins laravel/framework laravel/pint league/commonmark league/csv livewire/livewire masterminds/html5 nesbot/carbon nette/php-generator nette/utils openspout/openspout phpseclib/phpseclib spatie/laravel-medialibrary symfony/error-handler symfony/html-sanitizer symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing vlucas/phpdotenv --with-all-dependencies --minimal-changes --no-install --no-scripts --no-plugins --no-interaction --prefer-dist
           composer audit --locked --no-interaction
       - uses: actions/upload-artifact@v4
         with:
