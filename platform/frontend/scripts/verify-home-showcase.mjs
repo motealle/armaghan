@@ -42,6 +42,13 @@ try{
   await page.getByRole('button',{name:'ورود',exact:true}).click();
   await page.getByRole('dialog').waitFor({state:'hidden'});
   assert.equal(auth.at(-1).identifier,'customer@example.test');assert.equal(auth.at(-1).password,'ExampleMix۱۲');
+  await page.reload();
+  await page.getByLabel('شماره موبایل، نام کاربری یا ایمیل',{exact:true}).fill('123456789');
+  await page.getByRole('button',{name:'ورود با نام کاربری یا ایمیل',exact:true}).click();
+  await page.getByLabel('رمز عبور',{exact:true}).fill('SyntheticPassword123');
+  await page.getByRole('button',{name:'ورود',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.equal(auth.at(-1).identifier,'123456789');
 
   await page.goto(base+'?mode=home');await page.locator('video').waitFor();assert.equal(await page.locator('video').getAttribute('preload'),'none');assert.equal(videoReads,0)
   for(const lang of ['fa','ar','en','ku']){await page.evaluate(l=>window.qa.locale(l),lang);for(const label of ['فارسی','العربية','کوردی'])assert.equal(await page.getByRole('button',{name:label,exact:true}).count(),1)}

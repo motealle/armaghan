@@ -22,7 +22,8 @@ const username=ref('')
 const phone=ref('')
 const dialCode=ref('+964')
 const identifier=ref('')
-const showCallingCode=computed(()=>mode.value==='register'||isPhoneLogin(identifier.value))
+const literalIdentifier=ref(false)
+const showCallingCode=computed(()=>!literalIdentifier.value&&isPhoneLogin(identifier.value))
 const signupMethod=ref<'phone'|'email'>('phone')
 const showPassword=ref(false)
 const password=ref('')
@@ -31,7 +32,7 @@ const name=ref('')
 const error=ref('')
 const busy=ref(false)
 const title=computed(()=>locale.t(mode.value==='register'?'register':'loginTitle'))
-watch(()=>props.open,()=>{mode.value='signin';signupMethod.value='phone';error.value='';password.value='';confirmation.value='';showPassword.value=false})
+watch(()=>props.open,()=>{mode.value='signin';signupMethod.value='phone';literalIdentifier.value=false;error.value='';password.value='';confirmation.value='';showPassword.value=false})
 function fullPhone(){return phoneIdentifier(phone.value,dialCode.value)}
 async function submit(event:SubmitEvent){
   if(busy.value)return
@@ -49,7 +50,7 @@ async function submit(event:SubmitEvent){
         await registerWithPassword(name.value.trim(),email.value.trim(),password.value,confirmation.value)
       }
     }else{
-      const result=await signInWithPassword(loginIdentifier(submittedIdentifier,submittedDial),submittedPassword)
+      const result=await signInWithPassword(literalIdentifier.value?submittedIdentifier.trim():loginIdentifier(submittedIdentifier,submittedDial),submittedPassword)
       if(result.redirect==='/backend/admin'){if(!await admin.hydrate())throw new Error('Session unavailable');password.value='';emit('close');router.push('/admin');return}
     }
     if(!await session.hydrateFromBackend())throw new Error('Session unavailable')
@@ -104,8 +105,9 @@ async function googleInfo(){
         <label for="login-identifier">{{locale.t('loginIdentifier')}}</label>
         <span class="flex gap-2" dir="ltr">
           <input v-if="showCallingCode" v-model="dialCode" name="calling_code" class="!w-20 !shrink-0 !flex-none" type="tel" inputmode="tel" autocomplete="tel-country-code" maxlength="6" :aria-label="locale.t('callingCode')" :disabled="busy">
-          <input id="login-identifier" v-model="identifier" name="identifier" class="min-w-0" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="255" required :disabled="busy">
+          <input id="login-identifier" v-model="identifier" @input="literalIdentifier=false" name="identifier" class="min-w-0" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="255" required :disabled="busy">
         </span>
+        <button v-if="isPhoneLogin(identifier)" type="button" class="mt-2 text-xs underline underline-offset-4" :disabled="busy" @click="literalIdentifier=!literalIdentifier;error=''">{{locale.t(literalIdentifier?'usePhoneLogin':'useOtherLogin')}}</button>
       </div>
       <div class="form-field"><label for="simple-password">{{locale.t('password')}}</label>
         <span class="flex items-center gap-2">
