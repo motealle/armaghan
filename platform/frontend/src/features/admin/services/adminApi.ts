@@ -48,7 +48,7 @@ export function uploadAdminProductImage(product:AdminProduct,file:File){
 export const orderAdminProductImages=(product:AdminProduct,media_ids:number[])=>requestJson<{product:AdminProduct}>('/api/admin/products/'+product.id+'/images/order',{method:'PUT',body:JSON.stringify({revision:product.revision,media_ids})})
 export const deleteAdminProductImages=(product:AdminProduct,media_ids:number[])=>requestJson<{product:AdminProduct}>('/api/admin/products/'+product.id+'/images',{method:'DELETE',body:JSON.stringify({revision:product.revision,media_ids})})
 
-export interface AdminUser { tags:string[]; id:number; name:string; email:string; role:'admin'|'customer'; active:boolean; is_owner:boolean; protected:boolean; revision:string }
+export interface AdminUser { tags:string[]; id:number; name:string; email:string; role:'admin'|'customer'; active:boolean; is_owner:boolean; protected:boolean; password_restricted?:boolean; revision:string }
 export interface UserPage { users:AdminUser[]; page:number; last_page:number; total:number }
 export const fetchAdminUsers=(page=1,search='')=>requestJson<UserPage>('/api/admin/users?page='+page+'&search='+encodeURIComponent(search))
 export const createAdminUser=(fields:{name:string;email:string;role:string;active:boolean;password:string;password_confirmation:string;customer_id?:number;customer_revision?:string})=>requestJson<{user:AdminUser}>('/api/admin/users',{method:'POST',body:JSON.stringify(fields)})
@@ -78,3 +78,5 @@ export interface OrderedProduct {id:number;code:string;subcategory_code:string;l
 export interface ProductOrderSnapshot {groups:Record<ProductOrderGroup,{revision:string;products:OrderedProduct[]}>}
 export const fetchProductOrder=()=>requestJson<ProductOrderSnapshot>('/api/admin/product-order')
 export const saveProductOrder=(group:ProductOrderGroup,revision:string,ids:number[])=>requestJson<ProductOrderSnapshot>('/api/admin/product-order',{method:'PUT',body:JSON.stringify({group,revision,ids})})
+
+export const setAdminUserPassword=(user:AdminUser,password:string,password_confirmation:string)=>requestJson<{user:AdminUser}>('/api/admin/users/'+user.id+'/password',{method:'PUT',body:JSON.stringify({password,password_confirmation,revision:user.revision})})

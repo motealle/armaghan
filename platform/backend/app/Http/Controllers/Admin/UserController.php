@@ -131,6 +131,46 @@ class UserController extends Controller
         return $this->json(['user' => $this->snapshot($updated)]);
     }
 
+    public function setPassword(Request $request, User $user): JsonResponse
+    {
+        $updated = DB::transaction(function () use ($request, $user): User {
+            $actor = User::query()->findOrFail($request->user()->id);
+            $target = User::query()->lockForUpdate()->findOrFail($user->id);
+            abort_unless($actor->isActiveAdmin() && $actor->id !== $target->id, 403);
+            $email = strtolower($target->email);
+            abort_if($email === config('owner-access.primary_owner_email'), 403);
+            $privileged = $target->role === UserRole::Admin || in_array($email, config('owner-access.google_admin_emails'), true);
+            abort_if($privileged && ! $actor->isPrimaryOwner(), 403);
+
+            $data = $request->validate([
+                'revision' => ['required', 'string', 'size:64'],
+                'password' => $privileged
+                    ? ['required', 'string', 'confirmed', 'max:72', Password::min(12), function ($attribute, $value, $fail): void {
+                        if (is_string($value) && strlen($value) > 72) $fail('Password exceeds 72 bytes.');
+                    }]
+                    : ['required', 'string', 'confirmed', 'max:255', new \App\Rules\CustomerSimplePassword()],
+            ]);
+            abort_unless(hash_equals($this->revision($target), $data['revision']), 409);
+            $target->forceFill([
+                'password' => $privileged ? $data['password'] : \App\Rules\CustomerSimplePassword::normalizedPin($data['password']),
+                'remember_token' => Str::random(60),
+            ])->save();
+            if ($target->role === UserRole::Admin) {
+                \App\Models\AdminAuthState::query()->updateOrCreate(['user_id' => $target->id], ['password_configured_at' => now()]);
+            }
+            if (config('session.driver') === 'database') {
+                DB::connection(config('session.connection'))->table(config('session.table'))->where('user_id', $target->id)->delete();
+            }
+            // Customer sessions use their own generation, not Laravel's web user_id.
+            $customer = $target->customer;
+            $customer?->magicLinks()->whereNull('revoked_at')->update(['revoked_at' => now()]);
+            ActivityLog::create(['actor_user_id' => $actor->id, 'customer_id' => $customer?->id,
+                'action' => 'admin.account.password_set', 'subject_type' => User::class, 'subject_id' => $target->id]);
+            return $target;
+        });
+        return $this->json(['user' => $this->snapshot($updated)]);
+    }
+
     public function revision(User $user): string
     {
         return hash('sha256', json_encode([$user->id, $user->name, $user->email, $user->role->value, $user->active,
@@ -140,6 +180,7 @@ class UserController extends Controller
     {
         return ['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role->value,
             'tags' => $user->adminTags(), 'active' => $user->active, 'is_owner' => $user->isPrimaryOwner(),
+            'password_restricted' => in_array(strtolower($user->email), config('owner-access.google_admin_emails'), true),
             'protected' => strtolower($user->email) === config('owner-access.primary_owner_email'), 'revision' => $this->revision($user)];
     }
     private function audit(Request $request, User $user, string $action, array $fields): void

@@ -20,6 +20,9 @@ jobs:
       - name: Install test browser
         working-directory: platform/frontend
         run: npx playwright install --with-deps chromium
+      - name: Verify delegated account password controls
+        working-directory: platform/frontend
+        run: node scripts/verify-delegated-password.mjs
       - name: Verify customer order guidance in mobile tablet and desktop
         working-directory: platform/frontend
         run: node scripts/verify-tracking-guidance.mjs

@@ -138,6 +138,7 @@ Route::prefix('api/admin')->middleware(['active.admin', 'throttle:60,1'])->group
     Route::delete('/products/{product}/images', [\App\Http\Controllers\Admin\ProductController::class, 'deleteImages']);
     Route::get('/users', [\App\Http\Controllers\Admin\UserController::class, 'index']);
     Route::post('/users', [\App\Http\Controllers\Admin\UserController::class, 'store']);
+    Route::put('/users/{user}/password', [\App\Http\Controllers\Admin\UserController::class, 'setPassword'])->middleware('throttle:10,1');
     Route::patch('/users/{user}', [\App\Http\Controllers\Admin\UserController::class, 'update']);
     Route::get('/session', [\App\Http\Controllers\Admin\AdminSessionController::class, 'show']);
     Route::post('/logout', [\App\Http\Controllers\Admin\AdminSessionController::class, 'logout']);
