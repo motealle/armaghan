@@ -16,7 +16,7 @@ const emit=defineEmits<{login:[]}>()
 </script>
 <template>
   <section>
-    <div v-if="admin.identity"><h1 class="mb-4 text-xl font-black">{{locale.t('adminRealSession')}}</h1><AdminDashboard live/></div>
+    <div v-if="admin.identity"><h1 class="mb-4 text-xl font-black">{{locale.t('adminRealSession')}}</h1><p v-if="route.query.auth_error==='google'" role="status" class="mb-3 text-sm">{{locale.t('googleFailedExistingAdmin')}}</p><a class="mini-action mb-3" href="/backend/account/security">{{locale.t('accountPassword')}}</a><AdminDashboard live/></div>
     <template v-else>
     <div v-if="!session.isAuthenticated&&route.query.auth_error==='google'" role="alert" class="auth-error mb-4">
       <p>{{locale.t(route.query.auth_reason==='expired'?'googleSignInExpired':'googleSignInFailed')}}</p>

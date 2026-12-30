@@ -204,19 +204,33 @@ class PasswordAuthController extends Controller
     public function password(Request $request)
     {
         $user = $this->currentUser($request);
-        $passwordRules = $user->isActiveAdmin()
-            ? ['required', 'string', 'max:255', 'confirmed']
+        $admin = $user->isActiveAdmin();
+        $passwordRules = $admin
+            ? ['required', 'string', 'max:72', 'confirmed', Password::min(12), function ($attribute, $value, $fail) {
+                if (strlen($value) > 72) $fail('رمز مدیر حداکثر ۷۲ بایت باشد.');
+            }]
             : ['required', 'string', 'max:255', 'confirmed', new CustomerSimplePassword()];
         $data = $request->validate(['password' => $passwordRules,
             'current_password' => ['nullable', 'string', 'max:255']]);
-        if (! $user->isActiveAdmin() && ! $this->recentGoogle($request, $user) && ! (Hash::check($data['current_password'] ?? '', $user->password) || Hash::check(CustomerSimplePassword::normalizedPin($data['current_password'] ?? ''), $user->password))) {
+        $current = $data['current_password'] ?? '';
+        if (! $this->recentGoogle($request, $user) && ! (Hash::check($current, $user->password)
+            || (! $admin && Hash::check(CustomerSimplePassword::normalizedPin($current), $user->password)))) {
             throw ValidationException::withMessages(['current_password' => 'رمز فعلی درست نیست؛ یا دوباره با گوگل وارد شوید.']);
         }
-        $user->update(['password' => $user->isActiveAdmin() ? $data['password'] : CustomerSimplePassword::normalizedPin($data['password'])]);
-        if ($user->isActiveAdmin()) {
-            AdminAuthState::query()->updateOrCreate(['user_id' => $user->id], ['password_configured_at' => now()]);
+        if ($admin) {
+            DB::transaction(function () use ($user, $data): void {
+                $locked = User::query()->lockForUpdate()->findOrFail($user->id);
+                abort_unless($locked->isActiveAdmin() && $locked->password === $user->password, 409);
+                $locked->forceFill(['password' => $data['password'], 'remember_token' => Str::random(60)])->save();
+                AdminAuthState::query()->updateOrCreate(['user_id' => $user->id], ['password_configured_at' => now()]);
+                if (config('session.driver') === 'database') {
+                    DB::connection(config('session.connection'))->table(config('session.table'))->where('user_id', $user->id)->delete();
+                }
+            });
+        } else {
+            $user->update(['password' => CustomerSimplePassword::normalizedPin($data['password'])]);
         }
-        $request->session()->forget(['armaghan.password_setup_user_id', 'armaghan.password_setup_until', 'password_hash_web']);
+        $request->session()->forget(['armaghan.password_setup_user_id', 'armaghan.password_setup_until', 'password_hash_web', 'armaghan.advanced_admin.user_id', 'armaghan.advanced_admin.until']);
         if ($user->isActiveAdmin()) {
             Auth::guard('web')->login($user->fresh(), true);
         }

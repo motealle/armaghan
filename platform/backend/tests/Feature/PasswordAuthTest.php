@@ -115,16 +115,24 @@ class PasswordAuthTest extends TestCase
         $this->post('/account/password',$data+['current_password'=>'BuyerPassword2026'])->assertRedirect('https://armaghantrading.com/backend/account/security');
         $this->assertTrue(Hash::check('NewBuyerPassword2026',$user->fresh()->password));
     }
-    public function test_admin_may_choose_simple_eight_character_password_once_and_it_is_marked_configured(): void
+    public function test_admin_password_change_requires_fresh_proof_and_a_strong_password(): void
     {
         $admin=User::factory()->admin()->create(['password'=>'GeneratedPassword2026']);
-        $data=['password'=>'x','password_confirmation'=>'x'];
-        $this->actingAs($admin)->withSession([
+        $data=['password'=>'A long unique phrase','password_confirmation'=>'A long unique phrase'];
+        $this->actingAs($admin)->postJson('/account/password',$data)->assertUnprocessable();
+        $proof=[
+            'armaghan.password_setup_user_id'=>$admin->id,
+            'armaghan.password_setup_until'=>now()->addMinutes(10)->timestamp,
+        ];
+        $this->withSession($proof)->postJson('/account/password',['password'=>'x','password_confirmation'=>'x'])->assertUnprocessable();
+        $this->withSession([
             'armaghan.password_setup_user_id'=>$admin->id,
             'armaghan.password_setup_until'=>now()->addMinutes(10)->timestamp,
         ])->post('/account/password',$data)->assertRedirect('https://armaghantrading.com/backend/account/security');
         $admin->refresh();
-        $this->assertTrue(Hash::check('x',$admin->password));
+        $this->assertTrue(Hash::check($data['password'],$admin->password));
+        $this->assertNull(session('armaghan.password_setup_user_id'));
+        $this->postJson('/account/password',$data)->assertUnprocessable();
         $this->assertNotNull(AdminAuthState::where('user_id',$admin->id)->value('password_configured_at'));
     }
 

@@ -168,6 +168,8 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     loginUnavailable:"فعلاً امکان ورود نیست. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
     adminSignIn:"ورود مدیر",
     accountPassword:"تعیین یا تغییر رمز حساب",
+    ownerPasswordRecovery:"بازیابی رمز مالک",
+    googleFailedExistingAdmin:"ورود تازه با گوگل کامل نشد؛ پنل با نشست قبلی مدیریت باز است.",
 
     googleSignInFailed:'انجام ورود گوگل کامل نشد. از دکمه ورود دوباره شروع کنید.',
     googleSignInExpired:'این درخواست ورود منقضی یا قبلاً مصرف شده است. از دکمه ورود دوباره شروع کنید؛ به صفحه قبلی گوگل برنگردید.',
@@ -368,6 +370,8 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     loginUnavailable:"تعذر تسجيل الدخول الآن. تحقق من اتصال الإنترنت وحاول مجدداً.",
     adminSignIn:"دخول المدير",
     accountPassword:"تعيين أو تغيير كلمة المرور",
+    ownerPasswordRecovery:"استعادة كلمة مرور المالك",
+    googleFailedExistingAdmin:"لم يكتمل تسجيل الدخول الجديد عبر Google؛ جلسة الإدارة السابقة لا تزال نشطة.",
 
     googleSignInFailed:'لم يكتمل دخول Google. ابدأ مجدداً من زر الدخول.',
     googleSignInExpired:'انتهى طلب الدخول أو استُخدم سابقاً. ابدأ مجدداً من زر الدخول ولا ترجع إلى صفحة Google السابقة.',
@@ -568,6 +572,8 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     loginUnavailable:"Sign-in is temporarily unavailable. Check your connection and try again.",
     adminSignIn:"Administrator sign in",
     accountPassword:"Set or change account password",
+    ownerPasswordRecovery:"Recover owner password",
+    googleFailedExistingAdmin:"The new Google sign-in did not complete. Your existing admin session is still active.",
 
     googleSignInFailed:'Google sign-in did not complete. Start again using the sign-in button.',
     googleSignInExpired:'This sign-in request expired or was already used. Start again with the sign-in button instead of going back to the previous Google page.',
@@ -768,6 +774,8 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     loginUnavailable:"ئێستا چوونەژوورەوە بەردەست نییە. پەیوەندی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.",
     adminSignIn:"چوونەژوورەوەی بەڕێوەبەر",
     accountPassword:"دانان یان گۆڕینی وشەی نهێنی",
+    ownerPasswordRecovery:"گەڕاندنەوەی وشەی نهێنی خاوەن",
+    googleFailedExistingAdmin:"چوونەژوورەوەی نوێ بە گوگل تەواو نەبوو؛ دانیشتنی پێشووی بەڕێوەبەر چالاکە.",
 
     googleSignInFailed:'چوونەژوورەوە بە Google تەواو نەبوو. لە دوگمەی چوونەژوورەوە دووبارە دەست پێ بکە.',
     googleSignInExpired:'داواکاری چوونەژوورەوە بەسەرچووە یان پێشتر بەکارهاتووە. لە دوگمەی چوونەژوورەوە دووبارە دەست پێ بکە.',
