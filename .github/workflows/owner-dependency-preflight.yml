@@ -1,0 +1,27 @@
+name: Owner dependency preflight
+on:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/owner-dependency-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          extensions: gd,exif,zip,sqlite3,pdo_sqlite
+      - name: Resolve patched versions within existing constraints
+        working-directory: platform/backend
+        run: |
+          composer update --no-install --no-scripts --no-plugins --no-interaction --prefer-dist
+          composer audit --locked --no-interaction
+      - uses: actions/upload-artifact@v4
+        with:
+          name: owner-tested-lock
+          path: platform/backend/composer.lock
+          retention-days: 1
