@@ -29,11 +29,27 @@ try{
    return r.fulfill({status:401,json:{message:'unauthenticated'}})
   })
   const base='http://127.0.0.1:4196/showcase-acceptance/index.html'
-  await page.goto(base);await page.getByLabel('شماره موبایل',{exact:true}).fill('٠٧٧٠١٢٣٤٥٦٧');await page.getByLabel('رمز عبور',{exact:true}).fill('123456')
+  await page.goto(base);await page.getByLabel('شماره موبایل، نام کاربری یا ایمیل',{exact:true}).fill('٠٧٧٠١٢٣٤٥٦٧');await page.getByLabel('رمز عبور',{exact:true}).fill('123456')
   await page.getByRole('button',{name:'نمایش',exact:true}).click();assert.equal(await page.getByLabel('رمز عبور',{exact:true}).getAttribute('type'),'text')
   await page.screenshot({path:`../../.build/showcase-acceptance/login-${width}.png`,fullPage:true})
   await page.getByRole('button',{name:'ورود',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});assert.equal(auth[0].identifier,'+9647701234567');assert.equal(auth[0].password,'123456')
   await page.reload();await page.getByRole('tab',{name:'ساخت حساب',exact:true}).click();await page.getByLabel('شماره موبایل',{exact:true}).fill('07701234567');await page.getByLabel('رمز عبور',{exact:true}).fill('123456');await page.getByRole('button',{name:'ایجاد حساب',exact:true}).click();await page.getByRole('dialog').waitFor({state:'hidden'});assert.equal(auth[1].username,'');assert.equal(auth[1].phone,'+9647701234567')
+  await page.reload();
+  const email=page.getByLabel('شماره موبایل، نام کاربری یا ایمیل',{exact:true});
+  // Simulate silent password-manager insertion, without input/change events.
+  await email.evaluate(input=>{input.value='customer@example.test'});
+  await page.getByLabel('رمز عبور',{exact:true}).evaluate(input=>{input.value='ExampleMix۱۲'});
+  await page.getByRole('button',{name:'ورود',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.equal(auth.at(-1).identifier,'customer@example.test');assert.equal(auth.at(-1).password,'ExampleMix۱۲');
+  await page.reload();
+  await page.getByLabel('شماره موبایل، نام کاربری یا ایمیل',{exact:true}).fill('123456789');
+  await page.getByRole('button',{name:'ورود با نام کاربری یا ایمیل',exact:true}).click();
+  await page.getByLabel('رمز عبور',{exact:true}).fill('SyntheticPassword123');
+  await page.getByRole('button',{name:'ورود',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  assert.equal(auth.at(-1).identifier,'123456789');
+
   await page.goto(base+'?mode=home');await page.locator('video').waitFor();assert.equal(await page.locator('video').getAttribute('preload'),'none');assert.equal(videoReads,0)
   for(const lang of ['fa','ar','en','ku']){await page.evaluate(l=>window.qa.locale(l),lang);for(const label of ['فارسی','العربية','کوردی'])assert.equal(await page.getByRole('button',{name:label,exact:true}).count(),1)}
   await page.evaluate(()=>window.qa.locale('fa'));await page.locator('video').evaluate(v=>{window.previousVideo=v;return v.play()});await page.waitForFunction(()=>document.querySelector('video')?.currentTime>0);assert.ok(videoReads>0)
