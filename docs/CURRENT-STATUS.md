@@ -1,3 +1,9 @@
+## Mobile sign-in — 2026-12-30
+
+PR44 merged as b7c4cdcf4af9c9ac32a37e7fb4b2d9ef8d76a93b. One sign-in field accepts mobile, username or email; DOM form values preserve silently autofilled login and literal password. Country code only appears for local phone-like input, with explicit numeric username option. Connection/session failures are separate from credential rejection. Signup and backend auth policies unchanged. No real credentials used; the state of the reported account remains unverified.
+
+106 frontend tests/build, PR checks 52725072742 and 52725072705 (Chromium mobile/tablet/desktop, synthetic credentials) passed. FTP 52725447411 Test29 and root jobs passed; root observed loading index-sPOHrqTx.js. Frozen versions untouched. Ranked options and risk analysis in BACKLOG.
+
 ## Connected order tracking and customer view — verified production release 2026-11-01
 
 PR43 https://github.com/motealle/armaghan/pull/43 merged. Final source156c4c5939cb419e45b7594ace0e4bbd6b68247b; squash/main runtime09d16a2aa930560f16d0c39f3bc1ce9276e64137; treee8a61fd943d4920812ace965c6ecd89378c3f17f. Supersedes pending notes.
