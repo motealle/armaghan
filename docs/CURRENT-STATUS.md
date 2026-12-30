@@ -1,3 +1,9 @@
+## Account password controls
+
+PR46 (dba02debcfeaa34617d4d6fe9cba6f5125e33457) deployed. Technical administrators can set passwords for ordinary customer accounts; only the verified primary owner can set other administrators' passwords. The primary owner's own row links to the existing protected self-service change/recovery flow. Password updates enforce the latest row revision, revoke prior sessions and customer direct links, and audit actor and target without writing credentials. No actual password changed during validation.
+
+Frontend 52730964283, backend 52730964333 and browser 52730964326 passed. Backend deployment 52731327000 and frontend/root 52731327018 passed. Live root with fresh URL loads index-DrxVRBbA.js; server bytes match local tested build. No dependency or schema changes.
+
 ## Owner password recovery
 
 PR45 (c75696348fb7683a7039d2ff4008c7fcbbf47b55) deployed. /backend/account/recovery confirmed live (200, private/no-store), and its Google request confirmed 302 to accounts.google.com with account picker and state. Only the existing verified owner can recover via this flow. Grant expires in ten minutes, binds to user, and is consumed at password change. Normal admin password changes require the current password or fresh provider proof. Admin resets revoke database sessions and rotate remember token. No live credentials used, no owner password altered by agent. An old admin session can remain active after a rejected new Google attempt; the frontend explains the distinction.
