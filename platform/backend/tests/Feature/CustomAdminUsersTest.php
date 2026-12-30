@@ -133,4 +133,28 @@ class CustomAdminUsersTest extends TestCase
         $this->postJson('/api/admin/users',$this->fields(['email'=>'second@example.test','role'=>'admin','password'=>'123456','password_confirmation'=>'123456']))->assertUnprocessable();
     }
 
+    public function test_delegated_password_rules_revision_and_customer_session_revocation(): void
+    {
+        $owner=$this->owner();
+        $tech=User::factory()->admin()->create();
+        $other=User::factory()->admin()->create();
+        $customerUser=User::factory()->create(['password'=>'OldCustomerPassword']);
+        $customer=Customer::create(['user_id'=>$customerUser->id,'active'=>true]);
+        $this->postJson('/api/auth/login',['identifier'=>$customerUser->email,'password'=>'OldCustomerPassword'])->assertOk();
+        $this->getJson('/api/customer/session')->assertOk();
+        $this->actingAs($tech);
+        $url=fn (User $u)=>'/api/admin/users/'.$u->id.'/password';
+        $fields=fn (User $u,string $password)=>['password'=>$password,'password_confirmation'=>$password,'revision'=>app(\App\Http\Controllers\Admin\UserController::class)->revision($u)];
+        $this->putJson($url($owner),$fields($owner,'Long phrase for test'))->assertForbidden();
+        $this->putJson($url($other),$fields($other,'Long phrase for test'))->assertForbidden();
+        $this->putJson($url($customerUser),$fields($customerUser,'5678'))->assertOk()->assertJsonMissingPath('user.password');
+        $this->getJson('/api/customer/session')->assertUnauthorized();
+        $this->assertTrue(Hash::check('5678',$customerUser->fresh()->password));
+        $this->putJson($url($customerUser),$fields($customerUser,'9876'))->assertConflict();
+        $this->actingAs($owner)->putJson($url($tech),$fields($tech,'x'))->assertUnprocessable();
+        $this->putJson($url($tech),$fields($tech,'Long phrase for test'))->assertOk();
+        $this->putJson($url($owner),$fields($owner,'Long phrase for test'))->assertForbidden();
+        $this->assertDatabaseCount('users',4);
+        $this->assertDatabaseHas('activity_log',['actor_user_id'=>$tech->id,'subject_id'=>$customerUser->id,'action'=>'admin.account.password_set','metadata'=>null]);
+    }
 }

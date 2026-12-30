@@ -37,7 +37,8 @@ final class CustomerSession
 
     private static function version(int $id): int
     {
-        return \App\Models\AccountArchive::where('customer_id', $id)->whereNotNull('deleted_at')->count();
+        return \App\Models\AccountArchive::where('customer_id', $id)->whereNotNull('deleted_at')->count()
+            + \App\Models\ActivityLog::where('customer_id', $id)->where('action', 'admin.account.password_set')->count();
     }
 
     public static function logout(Request $request): void
