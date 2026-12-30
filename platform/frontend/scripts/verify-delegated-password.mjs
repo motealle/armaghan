@@ -24,6 +24,7 @@ const button=buyer.getByRole('button',{name:/Set new password|تعیین رمز 
 await expect(button).toBeVisible();
 await expect(page.getByRole('row').filter({hasText:'manager@example.test'}).getByRole('button',{name:/Set new password|تعیین رمز جدید/})).toHaveCount(owner?1:0);
 await expect(page.getByRole('row').filter({hasText:'owner@example.test'}).getByRole('button',{name:/Set new password|تعیین رمز جدید/})).toHaveCount(0);
+await expect(page.getByRole('row').filter({hasText:'owner@example.test'}).getByRole('link',{name:/Set new password|تعیین رمز جدید/})).toHaveCount(owner?1:0);
 await button.click();
 const dialog=page.getByRole('dialog');await expect(dialog.getByText('buyer@example.test')).toBeVisible();
 await dialog.locator('input[type=password]').nth(0).fill('6789');await dialog.locator('input[type=password]').nth(1).fill('9999');
