@@ -94,6 +94,7 @@ Route::prefix('api/admin/customers')
 
 Route::post('/api/auth/login', [\App\Http\Controllers\PasswordAuthController::class, 'login'])->middleware('throttle:password-login');
 Route::post('/api/auth/register', [\App\Http\Controllers\PasswordAuthController::class, 'register'])->middleware('throttle:password-registration');
+Route::get('/account/recovery', [\App\Http\Controllers\GoogleCustomerAuthController::class, 'recovery'])->middleware('throttle:60,1');
 Route::get('/account/security', [\App\Http\Controllers\PasswordAuthController::class, 'security'])->middleware('throttle:60,1');
 Route::post('/account/password', [\App\Http\Controllers\PasswordAuthController::class, 'password'])->middleware('throttle:10,1');
 

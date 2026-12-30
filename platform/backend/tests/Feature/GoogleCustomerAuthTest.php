@@ -228,6 +228,37 @@ class GoogleCustomerAuthTest extends TestCase
         $this->assertNotNull($admin->fresh()->remember_token);
     }
 
+    public function test_owner_recovery_rechecks_google_even_for_an_already_configured_admin(): void
+    {
+        $this->configureGoogle();
+        $admin=User::factory()->admin()->create(['email'=>config('owner-access.primary_owner_email'),'email_verified_at'=>now()]);
+        AdminAuthState::create(['user_id'=>$admin->id,'password_configured_at'=>now()]);
+        $provider=Mockery::mock();
+        $provider->shouldReceive('user')->once()->andReturn($this->identity('recovery-owner',$admin->email));
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+        $this->withSession(['armaghan.google.owner_recovery'=>true])
+            ->get('/auth/google/callback?code=test')->assertRedirect('https://armaghantrading.com/backend/account/security');
+        $this->assertAuthenticatedAs($admin);
+        $this->assertSame($admin->id,session('armaghan.password_setup_user_id'));
+        $this->assertNull(session('armaghan.google.owner_recovery'));
+        $this->post('/account/password',['password'=>'Unique owner phrase 1','password_confirmation'=>'Unique owner phrase 1'])->assertRedirect();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Unique owner phrase 1',$admin->fresh()->password));
+    }
+
+    public function test_recovery_with_wrong_google_account_preserves_existing_session_without_reset_proof(): void
+    {
+        $this->configureGoogle();
+        $admin=User::factory()->admin()->create(['email'=>config('owner-access.primary_owner_email'),'email_verified_at'=>now()]);
+        $provider=Mockery::mock();
+        $provider->shouldReceive('user')->once()->andReturn($this->identity());
+        Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+        $this->actingAs($admin)->withSession(['armaghan.google.owner_recovery'=>true])
+            ->get('/auth/google/callback?code=test')->assertRedirect('https://armaghantrading.com/backend/account/recovery?failed=1');
+        $this->assertAuthenticatedAs($admin);
+        $this->assertNull(session('armaghan.password_setup_user_id'));
+        $this->assertDatabaseCount('users',1);
+    }
+
     public function test_unverified_owner_and_disabled_owner_cannot_be_elevated(): void
     {
         $service=app(\App\Services\GoogleAdminIdentityService::class);

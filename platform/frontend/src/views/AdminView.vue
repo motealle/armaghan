@@ -16,6 +16,7 @@ onMounted(check)
     <div class="mb-4 flex flex-wrap items-center gap-3">
       <h1 class="text-xl font-black">{{locale.t('adminOverview')}}</h1>
       <span v-if="admin.identity" class="text-sm" dir="ltr">{{admin.identity.email}}</span>
+      <a v-if="admin.identity" class="mini-action" href="/backend/account/security">{{locale.t('accountPassword')}}</a>
     </div>
     <p v-if="busy" role="status">{{locale.t('adminLoading')}}</p>
     <AdminDashboard v-else-if="admin.identity" live/>
@@ -23,6 +24,7 @@ onMounted(check)
       <p>{{locale.t('adminSessionRequired')}}</p>
       <button class="mini-action mt-3" @click="check"><RefreshCw :size="16"/>{{locale.t('adminReload')}}</button>
       <button class="mini-action mt-3 ms-3" @click="emit('login')">{{locale.t('adminSignIn')}}</button>
+      <a class="mini-action mt-3 ms-3" href="/backend/account/recovery">{{locale.t('ownerPasswordRecovery')}}</a>
     </div>
   </section>
 </template>
