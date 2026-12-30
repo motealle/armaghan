@@ -9,3 +9,13 @@ export function phoneIdentifier(value:string,dialCode:string){
  if(typed.startsWith(dial)&&typed.length>10)return '+'+typed
  return '+'+dial+typed.replace(/^0+/,'')
 }
+
+// A short number can be a username. Explicit international numbers never need the dial field.
+export function isPhoneLogin(value:string){
+ const compact=inputDigits(value.trim()).replace(/[\s().-]+/g,'')
+ return /^\d{8,}$/.test(compact)&&!compact.startsWith('00')
+}
+export function loginIdentifier(value:string,dialCode:string){
+ const compact=inputDigits(value.trim()).replace(/[\s().-]+/g,'')
+ return isPhoneLogin(value)||/^(?:\+|00)\d+$/.test(compact)?phoneIdentifier(value,dialCode):value.trim()
+}

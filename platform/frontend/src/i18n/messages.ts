@@ -165,6 +165,7 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     passwordRequirements:"حداقل ۱۲ نویسه، شامل حرف و عدد.",
     registrationFailed:"ثبت‌نام انجام نشد. تکرار رمز و شرایط رمز را بررسی کنید؛ برای حساب موجود یا ایمیل مدیر، از گزینه ورود استفاده کنید.",
     loginRateLimited:"تلاش‌ها زیاد شده است؛ کمی بعد دوباره امتحان کنید.",
+    loginUnavailable:"فعلاً امکان ورود نیست. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.",
     adminSignIn:"ورود مدیر",
     accountPassword:"تعیین یا تغییر رمز حساب",
 
@@ -364,6 +365,7 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     passwordRequirements:"١٢ حرفاً على الأقل، تتضمن حروفاً وأرقاماً.",
     registrationFailed:"لم يكتمل التسجيل. تحقق من كلمة المرور وتأكيدها؛ للحساب الحالي أو الإداري استخدم تسجيل الدخول.",
     loginRateLimited:"محاولات كثيرة. حاول مجدداً بعد قليل.",
+    loginUnavailable:"تعذر تسجيل الدخول الآن. تحقق من اتصال الإنترنت وحاول مجدداً.",
     adminSignIn:"دخول المدير",
     accountPassword:"تعيين أو تغيير كلمة المرور",
 
@@ -563,6 +565,7 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     passwordRequirements:"At least 12 characters, including letters and numbers.",
     registrationFailed:"Registration failed. Check your password and confirmation; for an existing or administrator account, use sign in.",
     loginRateLimited:"Too many attempts. Please try again shortly.",
+    loginUnavailable:"Sign-in is temporarily unavailable. Check your connection and try again.",
     adminSignIn:"Administrator sign in",
     accountPassword:"Set or change account password",
 
@@ -762,6 +765,7 @@ export const baseMessages: Record<Locale, TranslationMap> = {
     passwordRequirements:"لانیکەم ١٢ پیت، لەگەڵ پیت و ژمارە.",
     registrationFailed:"تۆمارکردن تەواو نەبوو. وشەی نهێنی و دووبارەکردنەوەکە بپشکنە؛ بۆ هەژماری پێشوو یان بەڕێوەبەر بچۆ ژوورەوە.",
     loginRateLimited:"هەوڵەکان زۆرن. کەمێکی تر هەوڵ بدەرەوە.",
+    loginUnavailable:"ئێستا چوونەژوورەوە بەردەست نییە. پەیوەندی ئینتەرنێت بپشکنە و دووبارە هەوڵ بدە.",
     adminSignIn:"چوونەژوورەوەی بەڕێوەبەر",
     accountPassword:"دانان یان گۆڕینی وشەی نهێنی",
 

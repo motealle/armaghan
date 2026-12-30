@@ -7,7 +7,7 @@ import { useAdminStore } from '@/features/admin/store'
 import { useLocaleStore } from '@/stores/locale'
 import { registerWithPassword, registerWithPhone, signInWithPassword, CustomerSessionApiError } from '@/features/auth/services/customerSessionApi'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import { phoneIdentifier } from '../services/simpleLogin'
+import { isPhoneLogin, loginIdentifier, phoneIdentifier } from '../services/simpleLogin'
 import GoogleGIcon from '@/components/icons/GoogleGIcon.vue'
 
 const props=defineProps<{open:boolean}>()
@@ -21,7 +21,8 @@ const email=ref('')
 const username=ref('')
 const phone=ref('')
 const dialCode=ref('+964')
-const phoneSignIn=ref(true)
+const identifier=ref('')
+const showCallingCode=computed(()=>mode.value==='register'||isPhoneLogin(identifier.value))
 const signupMethod=ref<'phone'|'email'>('phone')
 const showPassword=ref(false)
 const password=ref('')
@@ -32,8 +33,13 @@ const busy=ref(false)
 const title=computed(()=>locale.t(mode.value==='register'?'register':'loginTitle'))
 watch(()=>props.open,()=>{mode.value='signin';signupMethod.value='phone';error.value='';password.value='';confirmation.value='';showPassword.value=false})
 function fullPhone(){return phoneIdentifier(phone.value,dialCode.value)}
-async function submit(){
+async function submit(event:SubmitEvent){
   if(busy.value)return
+  // Read the submitted controls too: some password managers fill without firing input.
+  const form=new FormData(event.currentTarget as HTMLFormElement)
+  const submittedPassword=String(form.get('password')??password.value)
+  const submittedIdentifier=String(form.get('identifier')??identifier.value)
+  const submittedDial=String(form.get('calling_code')??dialCode.value)
   error.value='';busy.value=true
   try{
     if(mode.value==='register'){
@@ -43,13 +49,14 @@ async function submit(){
         await registerWithPassword(name.value.trim(),email.value.trim(),password.value,confirmation.value)
       }
     }else{
-      const result=await signInWithPassword(phoneSignIn.value?fullPhone():email.value.trim(),password.value)
-      if(result.redirect==='/backend/admin'){await admin.hydrate();password.value='';emit('close');router.push('/admin');return}
+      const result=await signInWithPassword(loginIdentifier(submittedIdentifier,submittedDial),submittedPassword)
+      if(result.redirect==='/backend/admin'){if(!await admin.hydrate())throw new Error('Session unavailable');password.value='';emit('close');router.push('/admin');return}
     }
     if(!await session.hydrateFromBackend())throw new Error('Session unavailable')
     password.value='';confirmation.value='';emit('close');router.push('/tracking')
   }catch(e){
-    error.value=e instanceof CustomerSessionApiError&&e.status===429?locale.t('loginRateLimited'):locale.t(mode.value==='register'?'registrationFailed':'invalidLogin')
+    const status=e instanceof CustomerSessionApiError?e.status:0
+    error.value=locale.t(status===429?'loginRateLimited':status===422?(mode.value==='register'?'registrationFailed':'invalidLogin'):'loginUnavailable')
   }finally{busy.value=false}
 }
 async function googleInfo(){
@@ -69,8 +76,8 @@ async function googleInfo(){
 <template>
   <BaseModal :open="open" :title="title" @close="emit('close')">
     <div class="auth-tabs" role="tablist">
-      <button type="button" role="tab" :aria-selected="mode==='signin'" :class="{active:mode==='signin'}" :disabled="busy" @click="mode='signin';error=''">{{locale.t('signIn')}}</button>
-      <button type="button" role="tab" :aria-selected="mode==='register'" :class="{active:mode==='register'}" :disabled="busy" @click="mode='register';error=''">{{locale.t('register')}}</button>
+      <button type="button" role="tab" :aria-selected="mode==='signin'" :class="{active:mode==='signin'}" :disabled="busy" @click="mode='signin';error='';showPassword=false">{{locale.t('signIn')}}</button>
+      <button type="button" role="tab" :aria-selected="mode==='register'" :class="{active:mode==='register'}" :disabled="busy" @click="mode='register';error='';showPassword=false">{{locale.t('register')}}</button>
     </div>
     <form class="mt-4 space-y-4" @submit.prevent="submit">
       <div v-if="mode==='register'" class="flex justify-center">
@@ -78,12 +85,12 @@ async function googleInfo(){
           {{locale.t(signupMethod==='phone'?'registerWithEmail':'registerWithPhone')}}
         </button>
       </div>
-      <template v-if="(mode==='register'&&signupMethod==='phone')||(mode==='signin'&&phoneSignIn)">
+      <template v-if="mode==='register'&&signupMethod==='phone'">
         <div class="form-field"><label for="simple-mobile">{{locale.t('mobilePhone')}}</label>
           <span class="flex gap-2" dir="ltr">
             <input v-model="dialCode" list="phone-countries" class="!w-24 !shrink-0 !flex-none" type="tel" inputmode="tel" autocomplete="tel-country-code" maxlength="6" :aria-label="locale.t('callingCode')" :disabled="busy" required>
             <datalist id="phone-countries"><option value="+964">العراق</option><option value="+98">ایران</option><option value="+971">الإمارات</option><option value="+90">Türkiye</option></datalist>
-            <input id="simple-mobile" v-model="phone" type="tel" inputmode="tel" :autocomplete="mode==='signin'?'username':'tel-national'" dir="ltr" placeholder="07… / 09…" maxlength="30" required :disabled="busy">
+            <input id="simple-mobile" v-model="phone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr" placeholder="07… / 09…" maxlength="30" required :disabled="busy">
           </span>
         </div>
         <p class="text-xs text-[var(--c-muted)]">{{locale.t('simplePhoneHelp')}}</p>
@@ -93,11 +100,16 @@ async function googleInfo(){
         <label class="form-field">{{locale.t('fullName')}}<input v-model="name" autocomplete="name" maxlength="255" required :disabled="busy"></label>
         <label class="form-field">{{locale.t('email')}}<input v-model="email" type="email" autocomplete="email" dir="ltr" maxlength="255" required :disabled="busy"></label>
       </template>
-      <label v-if="mode==='signin'&&!phoneSignIn" class="form-field">{{locale.t('loginIdentifier')}}<input v-model="email" type="text" autocomplete="username" dir="ltr" maxlength="255" required :disabled="busy"></label>
-      <button v-if="mode==='signin'" type="button" class="text-xs underline underline-offset-4" :disabled="busy" @click="phoneSignIn=!phoneSignIn;error=''">{{locale.t(phoneSignIn?'useOtherLogin':'usePhoneLogin')}}</button>
+      <div v-if="mode==='signin'" class="form-field">
+        <label for="login-identifier">{{locale.t('loginIdentifier')}}</label>
+        <span class="flex gap-2" dir="ltr">
+          <input v-if="showCallingCode" v-model="dialCode" name="calling_code" class="!w-20 !shrink-0 !flex-none" type="tel" inputmode="tel" autocomplete="tel-country-code" maxlength="6" :aria-label="locale.t('callingCode')" :disabled="busy">
+          <input id="login-identifier" v-model="identifier" name="identifier" class="min-w-0" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" dir="ltr" maxlength="255" required :disabled="busy">
+        </span>
+      </div>
       <div class="form-field"><label for="simple-password">{{locale.t('password')}}</label>
         <span class="flex items-center gap-2">
-          <input id="simple-password" v-model="password" :type="showPassword?'text':'password'" :autocomplete="mode==='register'?'new-password':'current-password'" dir="ltr" :minlength="mode==='register'?(signupMethod==='phone'?4:12):undefined" maxlength="255" required :disabled="busy">
+          <input id="simple-password" name="password" v-model="password" :type="showPassword?'text':'password'" :autocomplete="mode==='register'?'new-password':'current-password'" dir="ltr" :minlength="mode==='register'?(signupMethod==='phone'?4:12):undefined" maxlength="255" required :disabled="busy">
           <button type="button" class="mini-action shrink-0" :disabled="busy" @click="showPassword=!showPassword">{{locale.t(showPassword?'hidePassword':'showPassword')}}</button>
         </span>
       </div>
